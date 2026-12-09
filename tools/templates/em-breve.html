@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+{{> head}}
+</head>
+<body class="soon-body">
+<main id="conteudo" class="soon">
+  <div class="contact-panel soon-panel">
+    <div class="contact-top">
+      <div class="soon-copy">
+        <p class="eyebrow">(em breve)</p>
+        <h1 class="contact-title">Nosso novo site<br>está em <span class="nowrap"><em>criação</em>{{> virgula}}</span></h1>
+        <p class="contact-lead">mas a gente segue criando histórias visuais. Enquanto ele não fica pronto, conte sua ideia ou acompanhe os bastidores no Instagram.</p>
+        <div class="contact-actions">
+          <button class="btn btn--navy" type="button" data-modal="orcamento">Enviar briefing <span aria-hidden="true">↗</span></button>
+          <button class="btn btn--ghost" type="button" data-copy="{{email}}" aria-label="Copiar e-mail">
+            <span class="copy-label">{{email}}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="contact-side">
+        <ul class="contact-links">
+          <li><a href="https://www.instagram.com/mumaestudiocriativo/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.behance.net/mumaestudiocriativo" target="_blank" rel="noopener">Behance</a></li>
+          <li><a href="https://www.linkedin.com/company/mumaestudiocriativo" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://www.tiktok.com/@mumaestudiocriativo" target="_blank" rel="noopener">TikTok</a></li>
+        </ul>
+        <button class="contact-jobs" type="button" data-modal="trabalhe">Quer fazer parte? Trabalhe com a gente <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+    {{> wordmark}}
+    <div class="contact-legal">
+      <span>© {{year}} Muma Estúdio Criativo · Rio de Janeiro</span>
+      <span>do detalhe ao todo.</span>
+    </div>
+  </div>
+</main>
+{{> modais}}
+</body>
+</html>

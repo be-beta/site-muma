@@ -28,6 +28,23 @@ const write = (path, content) => {
 };
 
 const site = JSON.parse(read('data/site.json'));
+
+// Modo "em breve" (data/site.json → "emBreve": true): a raiz e qualquer endereço mostram a página de em breve,
+// e o site completo continua sendo gerado em /previa/, fora do Google. Basta voltar para false para publicar.
+const emBreve = site.emBreve === true;
+const PREVIA = 'previa/';
+const publish = (path, html) => {
+  if (!emBreve) return write(path, html);
+  return write(
+    PREVIA + path,
+    html
+      .replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">')
+      .replace(/(href=")\/(?=projetos\/|\.\/)/g, `$1/${PREVIA}`),
+  );
+};
+// na prévia os caminhos partem da raiz do domínio (/assets, /css...), e os links de página ganham /previa/
+const pageRoot = (normal) => (emBreve ? '/' : normal);
+rmSync(join(ROOT, PREVIA), { recursive: true, force: true });
 const obfuscate = (s) => [...s].map((c) => `&#${c.codePointAt(0)};`).join('');
 
 // ——— Imagens (webp) ———
@@ -188,11 +205,11 @@ const equipe = (site.equipe || [])
 const cards = projects.map((p, i) => renderCard(p, { image, wide: i === 0 })).join('\n      ');
 
 const firstHero = bySlug[site.destaques[0].projeto];
-write(
+publish(
   'index.html',
   render('home.html', {
     ...common,
-    root: '',
+    root: pageRoot(''),
     title: 'Muma Estúdio Criativo — do detalhe ao todo.',
     description:
       'Estúdio criativo modular no Rio de Janeiro, fundado por duas mulheres. Direção criativa, produção, foto, vídeo, arte, cenografia, beauty, styling, casting e catering.',
@@ -210,11 +227,11 @@ rmSync(join(ROOT, 'projetos'), { recursive: true, force: true });
 
 projects.forEach((p, i) => {
   const next = projects[(i + 1) % projects.length];
-  write(
+  publish(
     `${p.url}index.html`,
     render('projeto.html', {
       ...common,
-      root: '../../',
+      root: pageRoot('../../'),
       title: `${p.nome} — ${p.cliente} · Muma Estúdio Criativo`,
       description: esc(p.resumo),
       url: `${site.url}/${p.url}`,
@@ -235,7 +252,21 @@ write(
 );
 
 // ——— 404, redirecionamentos dos endereços antigos e sitemap ———
-write('404.html', render('404.html', { ...common, root: '/', url: `${site.url}/` }));
+const soon = (root) =>
+  render('em-breve.html', {
+    ...common,
+    root,
+    title: 'Muma Estúdio Criativo — site novo em breve',
+    description: 'Estúdio criativo modular no Rio de Janeiro. Nosso novo site está em criação: conte sua ideia ou acompanhe os bastidores no Instagram.',
+    url: `${site.url}/`,
+    image: `${site.url}/${firstHero.dir}${site.destaques[0].imagem}`,
+  });
+if (emBreve) {
+  write('index.html', soon(''));
+  write('404.html', soon('/'));
+} else {
+  write('404.html', render('404.html', { ...common, root: '/', url: `${site.url}/` }));
+}
 
 const redirects = {
   'portfolio.html': '#projetos',
@@ -245,7 +276,8 @@ const redirects = {
   'case-coleo-de-pratos.html': 'projetos/colecao-de-pratos/',
 };
 for (const [from, to] of Object.entries(redirects)) {
-  write(from, render('redirect.html', { root: '', to, url: `${site.url}/${to}` }));
+  const destino = emBreve ? './' : to;
+  write(from, render('redirect.html', { root: '', to: destino, url: `${site.url}/${destino}` }));
 }
 
 write(
@@ -253,9 +285,13 @@ write(
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${site.url}/</loc></url>
-${projects.map((p) => `  <url><loc>${site.url}/${p.url}</loc></url>`).join('\n')}
+${emBreve ? '' : projects.map((p) => `  <url><loc>${site.url}/${p.url}</loc></url>`).join('\n')}
 </urlset>
 `,
 );
 
-console.log(`Site gerado: home + ${projects.length} projetos (versão ${version}).`);
+console.log(
+  emBreve
+    ? `Modo EM BREVE: raiz mostra a página de em breve; site completo em /${PREVIA} (versão ${version}).`
+    : `Site gerado: home + ${projects.length} projetos (versão ${version}).`,
+);

@@ -78,6 +78,16 @@ Projetos novos entram no início da grade, do mais recente ao mais antigo, sem e
 
 Ficam em `data/site.json` → `servicos`: nome, descrição curta e, opcionalmente, `projeto` + `imagem` para a foto que acompanha o cursor.
 
+## Modo "em breve"
+
+Com `"emBreve": true` em `data/site.json`, o build:
+
+- coloca a página de em breve (`tools/templates/em-breve.html`) na raiz e no `404.html`, então qualquer endereço antigo (projetos, `portfolio.html`...) cai nela;
+- gera o site completo em **`/previa/`** (ex.: `mumaestudio.com.br/previa/`), com `noindex` para não aparecer no Google. O repositório é público, então a prévia é discreta, não secreta;
+- mantém o admin (`/tools/admin.html`), `projetos/index.json` e todos os arquivos de `assets/` funcionando.
+
+Nada do site é apagado: templates, textos e imagens continuam iguais. Para lançar, troque para `"emBreve": false`, rode o build e publique.
+
 ## Formulários (orçamento e trabalhe conosco)
 
 Os popups enviam para o endereço em `data/site.json` → `formulario`.
